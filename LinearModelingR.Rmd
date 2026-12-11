@@ -38,10 +38,10 @@ Insert a new R code chunk below and type and run the code: `Sys.time()`
 
 Instead of using theory and formulas, let's learn linear modeling using simulated data. 
 
-Below we assign to x the values 1 - 25. Then we generate y as a function of x using the formula 10 + 5*x:
+Below we assign to x the values 0 - 25. Then we generate y as a function of x using the formula 10 + 5*x:
 
 ```{r}
-x <- 1:25
+x <- 0:25
 y <- 10 + 5*x  # formula for a line
 d <- data.frame(x, y)
 plot(y ~ x, data = d)
@@ -67,7 +67,7 @@ The `rnorm()` function allows us to draw random values from a Normal distributio
 
 ```{r}
 set.seed(1)
-noise <- rnorm(n = 25, mean = 0, sd = 10)
+noise <- rnorm(n = 26, mean = 0, sd = 10)
 # Add the noise to 10 + 5*x and re-draw plot
 d$y <- 10 + 5*x + noise
 plot(y ~ x, data = d)
@@ -85,7 +85,7 @@ What if we were given this data and told to determine the process that generated
 1. ___ + ___*x
 2. rnorm(n = 25, mean = 0, sd = ____)
 
-_That's one way to think of linear modeling/regression_. You have some numeric response (or dependent) variable, and you want to find the model (or the formula) that generated the data. 
+_That's one way to think of linear modeling/regression_. You have some numeric response (or dependent) variable, and you want to find the model (or the formula) that generated it. 
 
 Traditional linear modeling/multiple regression assumes the following:
 
@@ -109,8 +109,8 @@ summary(mod)
 
 The model returns the following estimates:
 
-1. y = 11.135 + 5.042 * x
-2. noise = rnorm(n = 25, mean = 0, sd = 9.7)
+1. y = 11.3687 + 5.0185 * x
+2. noise = rnorm(n = 26, mean = 0, sd = 9.511)
 
 These are pretty close to the "true" values of 10, 5, and 10 we used to generate the data.  
 
@@ -124,7 +124,7 @@ We could use our model estimates to generate data and see if they look similar t
 
 ```{r}
 # d$y <- 10 + 5*x + noise
-d$y2 <- 11.135 + 5.042*d$x + rnorm(25, 0, 9.7)
+d$y2 <- 11.3687 + 5.0185*d$x + rnorm(26, 0, 9.511)
 plot(y ~ x, data = d) # original data
 points(d$x, d$y2, col = "red") # model-simulated data
 ```
@@ -135,7 +135,7 @@ We can also compare _smooth density curves_ of the original and model-generated 
 ```{r}
 hist(d$y, freq = FALSE) # freq = FALSE means area of bars sums to 1
 lines(density(d$y))  # original data
-d$y2 <- 11.135 + 5.042*d$x + rnorm(25, 0, 9.7)
+d$y2 <- 11.3687 + 5.0185*d$x + rnorm(26, 0, 9.511)
 lines(density(d$y2), col = "red")  # model-simulated data
 ```
 
@@ -147,7 +147,7 @@ Since we think our model is "good", we might use it to make a prediction. For ex
 predict(mod, newdata = data.frame(x = 10), interval = "confidence")
 ```
 
-The expected mean of y when x = 10 is about 61.6 with a 95% CI of (57.2, 65.9). The CI gives us some notion of how uncertain this expected mean is. In fact it would be better to report this as, "the expected mean of y when x = 10 is about 57 to 66."
+The expected mean of y when x = 10 is about 61.6 with a 95% CI of (57.5, 65.6). The CI gives us some notion of how uncertain this expected mean is. In fact it would be better to report this as, "the expected mean of y when x = 10 is about 57 to 66."
 
 We might also try to summarize the relationship between y and x by examining the coefficients (or weights) in the summary output. We can extract the coefficients from the summary with the `coef()` function:
 
@@ -155,7 +155,7 @@ We might also try to summarize the relationship between y and x by examining the
 coef(summary(mod))
 ```
 
-The x coefficient says that y increases by about 5 for every one-unit increase in x, give or take about 0.27. The standard error gives us some indication of the uncertainty in this estimate. We talk more about t values and p values below.
+The x coefficient says that y increases by about 5 for every one-unit increase in x, give or take about 0.25. The standard error gives us some indication of the uncertainty in this estimate. We talk more about t values and p values below.
 
 **TO SUMMARIZE: This is basic linear modeling:**
 
@@ -169,7 +169,7 @@ Let's see what happens when we fit a bad model. Below we add a new column to dat
 
 ```{r}
 set.seed(4)
-d$z <- runif(25, min = -100, max = 100)
+d$z <- runif(26, min = -100, max = 100)
 ```
 
 REMINDER: Add a new R code chunk by clicking the *Insert Chunk* button on the toolbar or by pressing *Ctrl+Alt+I* (Win/Linux) or *Cmd+Option+I* (Mac). 
@@ -1007,17 +1007,6 @@ plot_sims <- function(mod, nsim){
 plot_sims(m2, nsim = 65)
 
 ```
-
-**bayesplot package**
-
-The bayesplot package has a function for this called `ppc_dens_overlay`, but it's a little weird to use for linear models because it was designed to be used with Bayesian models. However it's not that hard to deploy. The first argument is simply the observed data. The second argument expects the simulations per row as opposed to per column. So we need to transpose, which we can do with the `t()` function. The result is a clean plot with the y-axis unlabeled since it really isn't needed and a legend to distinguish between observed and simulated (or replicated) data. 
-
-```{r}
-# install.packages("bayesplot")
-library(bayesplot)
-ppc_dens_overlay(log(homes$totalvalue), t(sim2))
-```
-
 
 **performance package**
 
